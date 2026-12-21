@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DAB-to-SAV New Internal Map 2</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://api.mapbox.com/mapbox-gl-js/v3.37.1/mapbox-gl.css" rel="stylesheet">
+<script src="https://api.mapbox.com/mapbox-gl-js/v3.37.1/mapbox-gl.js"></script>
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; }
+  #map { position: absolute; top: 0; bottom: 0; left: 0; right: 0; }
+  #map-message {
+    display: none;pk.eyJ1Ijoicm9hZGxpZmUiLCJhIjoiY2xxY212bG94MDNxejJsbnB1aTc3c2VtNSJ9.GAfm2k1c1o8FJ8uyb8xUhA
+    position: absolute; top: 40%; left: 0; right: 0;
+    text-align: center;
+    font: bold 22px Arial, sans-serif;
+    color: #000;
+  }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div id="map-message">The map couldn't load.</div>
+<script>
+  // ================================================================
+  // MAPBOX KEY: Frank pastes his own key between the quote marks below,
+  // replacing PASTE_YOUR_MAPBOX_KEY_HERE. Nothing else needs changing.
+  // ================================================================
+  var MAPBOX_KEY = "pk.eyJ1Ijoicm9hZGxpZmUiLCJhIjoiY214d2k3dXF0MWFmejJ4cTg2NXRrNDlrbyJ9.H8PwBvner2wynu4oGkXRUw";
+
+  // Starting view (Frank, Dec 20): centered on Brunswick, GA,
+  // zoomed out far enough to show Daytona Beach.
+  var BRUNSWICK = { lat: 31.1499, lng: -81.4915 };
+  var DAYTONA   = { lat: 29.2108, lng: -81.0228 };
+  var SAVANNAH  = { lat: 32.0809, lng: -81.0912 };
+
+  function showMessage() {
+    document.getElementById("map-message").style.display = "block";
+  }
+
+  if (!MAPBOX_KEY || MAPBOX_KEY === "PASTE_YOUR_MAPBOX_KEY_HERE" || typeof mapboxgl === "undefined") {
+    showMessage();
+  } else {
+    mapboxgl.accessToken = MAPBOX_KEY;
+
+    // A box with Brunswick in the exact middle, wide enough
+    // to reach Daytona Beach to the south and past Savannah.
+    var latReach = Math.max(BRUNSWICK.lat - DAYTONA.lat, SAVANNAH.lat - BRUNSWICK.lat);
+    var lngReach = Math.max(Math.abs(BRUNSWICK.lng - DAYTONA.lng), Math.abs(BRUNSWICK.lng - SAVANNAH.lng));
+    var startBox = [
+      [BRUNSWICK.lng - lngReach, BRUNSWICK.lat - latReach],
+      [BRUNSWICK.lng + lngReach, BRUNSWICK.lat + latReach]
+    ];
+
+    var map = new mapboxgl.Map({
+      container: "map",
+      style: "mapbox://styles/mapbox/streets-v12",
+      bounds: startBox,
+      fitBoundsOptions: { padding: 20 }
+    });
+
+    // Key missing or wrong: Mapbox refuses it (401 or 403).
+    map.on("error", function (e) {
+      var status = e && e.error && e.error.status;
+      if (status === 401 || status === 403) { showMessage(); }
+    });
+  }
+</script>
+</body>
+</html>
